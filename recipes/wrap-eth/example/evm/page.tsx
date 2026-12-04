@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createConfig,
   http,
@@ -72,12 +72,16 @@ function WrapUI() {
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash });
 
   const weth = chain ? WETH_BY_CHAIN_ID[chain.id] : undefined;
-  const { data: balance } = useReadContract({
+  const { data: balance, refetch } = useReadContract({
     address: weth,
     abi: wethAbi,
     functionName: "balanceOf",
     args: address && weth ? [address] : undefined,
   });
+
+  useEffect(() => {
+    if (isSuccess) refetch();
+  }, [isSuccess, refetch]);
 
   if (!isConnected) {
     return (
@@ -104,7 +108,7 @@ function WrapUI() {
   }
 
   const send = (kind: "deposit" | "withdraw") => {
-    if (!weth || amountWei === null) return;
+    if (!weth || amountWei === null || amountWei <= 0n) return;
     reset();
     if (kind === "deposit") {
       writeContract({ address: weth, abi: wethAbi, functionName: "deposit", value: amountWei });
@@ -144,10 +148,16 @@ function WrapUI() {
         onChange={(e) => setAmount(e.target.value)}
         style={{ padding: "0.5rem", fontFamily: "monospace" }}
       />
-      <button onClick={() => send("deposit")} disabled={isPending || !weth || amountWei === null}>
+      <button
+        onClick={() => send("deposit")}
+        disabled={isPending || !weth || amountWei === null || amountWei <= 0n}
+      >
         {isPending ? "Confirm in wallet..." : "Wrap"}
       </button>
-      <button onClick={() => send("withdraw")} disabled={isPending || !weth || amountWei === null}>
+      <button
+        onClick={() => send("withdraw")}
+        disabled={isPending || !weth || amountWei === null || amountWei <= 0n}
+      >
         Unwrap
       </button>
       {isConfirming && <p>Waiting for confirmation...</p>}

@@ -1,6 +1,6 @@
 {
   "name": "wrap-eth",
-  "description": "Wrap native ETH into WETH and unwrap it back on Ethereum, OP Stack chains, Arbitrum, and Sepolia.",
+  "description": "Wrap native ETH into WETH and unwrap it back on Ethereum, Optimism, Base, Arbitrum, and Sepolia.",
   "chains": ["evm"],
   "dependencies": {
     "evm": ["viem"]

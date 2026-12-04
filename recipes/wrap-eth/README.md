@@ -24,7 +24,8 @@ the chain's own native ETH.
 | Sepolia      | 11155111 | `0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14` | Wraps Sepolia ETH   |
 
 Optimism and Base share the OP Stack predeploy address. The storage is
-per chain. Sepolia also has an older WETH9 at
+per chain. Arbitrum's contract is an aeWETH proxy: `deposit` and `withdraw`
+match WETH9, and the bytecode does not. Sepolia also has an older WETH9 at
 `0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9`. Some L1 gateways use that one.
 This recipe uses the Uniswap Sepolia deployment so a testnet swap lines up
 with current Uniswap addresses.
@@ -43,20 +44,22 @@ first.
 ## Gas
 
 A plain ETH transfer costs 21,000 gas. On 2026-12-04, `eth_estimateGas`
-against mainnet WETH9 returned:
+against mainnet WETH9 for 0.001 ETH returned:
 
-- `deposit` of 0.001 ETH: 28,284 gas
-- `withdraw` of 0.001 ETH from an account that already holds WETH: 38,966 gas
+- first `deposit`, from an address whose WETH balance was 0: 45,418 gas
+- later `deposit`, from an address that already held WETH: 28,284 gas
+- `withdraw` from an account that already held WETH: 38,966 gas
 
-The wrap writes the ERC-20 balance and emits `Deposit`. The unwrap also
-sends ETH back to the caller. Prices move with the base fee. The gas units
-are the stable comparison.
+The first wrap writes a storage slot from zero to nonzero, so it costs more
+than twice a plain transfer. A later wrap only updates that slot. The
+unwrap also sends ETH back to the caller. Prices move with the base fee.
+The gas units are the stable comparison.
 
 ## Security notes
 
 - Look the address up by chain id. The Optimism address on Ethereum mainnet is an empty account.
 - `withdraw` burns the caller's own WETH. It does not pull WETH through an allowance.
-- Sending WETH to the WETH contract with `transfer` does not unwrap it. The contract's token balance sits there. Call `withdraw`.
+- Sending WETH to the WETH contract with `transfer` does not unwrap it. Those tokens are stuck. `withdraw` pays the caller, and the contract never calls `withdraw` on its own balance.
 - On WETH9, a plain ETH transfer to the contract hits the fallback and wraps. Prefer an explicit `deposit` so the wallet shows the method.
 - Confirm `name()` is `Wrapped Ether`, `symbol()` is `WETH`, and `decimals()` is 18 before you send a large amount to an address you did not get from this map.
 

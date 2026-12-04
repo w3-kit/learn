@@ -24,8 +24,9 @@ WETH: a contract that keeps the ETH and hands you an ERC-20 claim for the
 same number of wei.
 
 One WETH is one ETH. The rate is not a market. It is the contract's
-accounting. If the contract holds 1,000 ETH, `totalSupply` is 1,000 WETH,
-assuming nobody has sent ETH in a way the contract failed to record.
+accounting. WETH9's `totalSupply()` returns the ETH balance of the contract,
+including ETH that was force-sent. That can be larger than the sum of
+`balanceOf`. Only the `balanceOf` sum can be withdrawn.
 
 ## The WETH9 contract
 
@@ -67,9 +68,8 @@ That is convenient and also how people wrap by accident.
 
 `transfer` of WETH to the WETH contract is an ERC-20 move. The contract's
 own `balanceOf` goes up. Nobody's ETH comes out, because `withdraw` pays
-`msg.sender`, and you are not calling `withdraw`. Those tokens sit on the
-contract until someone withdraws them, and a stranger cannot withdraw your
-balance.
+`msg.sender`, and the contract never calls `withdraw` on that balance.
+Those tokens are permanently stuck.
 
 To get ETH back, the address that holds the WETH calls `withdraw`. There is
 no permit and no allowance in that step. If a router holds the WETH, the
@@ -88,8 +88,12 @@ mainnet ETH.
 | Ethereum     | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | Original WETH9                            |
 | Optimism     | `0x4200000000000000000000000000000000000006` | OP Stack predeploy                        |
 | Base         | `0x4200000000000000000000000000000000000006` | OP Stack predeploy                        |
-| Arbitrum One | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` | Canonical WETH9                           |
+| Arbitrum One | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` | aeWETH (WETH9-compatible)                 |
 | Sepolia      | `0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14` | WETH9 used by current Uniswap deployments |
+
+Arbitrum's address is a proxy. Its EIP-1967 implementation slot points at
+aeWETH. `deposit` and `withdraw` match WETH9, so the calls in this recipe
+work. The bytecode is not the 2017 WETH9 deployment.
 
 Optimism and Base both use `0x4200...0006` because the OP Stack reserves that
 slot. Sending a transaction to that address on Ethereum mainnet does not
@@ -127,11 +131,10 @@ ETH.
 
 You can skip the separate transaction when the protocol has a native path:
 
-- Uniswap V2 router: `swapExactETHForTokens` sends your ETH to the pair's
-  WETH and the pair's `deposit` runs inside that swap.
-- Uniswap Universal Router and SwapRouter02: commands that take
-  `address(0)` or a native value wrap on the way in and can unwrap on the
-  way out.
+- Uniswap V2 router: `swapExactETHForTokens` calls `deposit` on WETH, then
+  transfers that WETH to the pair. The pair does not call `deposit`.
+- SwapRouter02 wraps when `tokenIn` is WETH and the transaction sends ETH
+  as `msg.value`. It does not treat `address(0)` as the token.
 - Aave: the WETH gateway contract accepts ETH, wraps, and supplies WETH to
   the pool in one transaction.
 
@@ -145,18 +148,17 @@ if you copy the value field and forget it.
 
 A native ETH transfer is 21,000 gas when the recipient already exists.
 
-On 2026-12-04, `eth_estimateGas` against mainnet WETH9 returned 28,284 gas
-for `deposit` of 0.001 ETH, and 38,966 gas for `withdraw` of 0.001 ETH from
-an account that already held WETH. The extra work is the balance update and
-the log. `withdraw` also performs the ETH send, so it costs more than
-`deposit`.
+On 2026-12-04, `eth_estimateGas` against mainnet WETH9 for 0.001 ETH returned
+45,418 gas for a first `deposit` (the sender's WETH balance was 0) and
+28,284 gas for a later `deposit` (the sender already held WETH). `withdraw`
+of 0.001 ETH from an account that already held WETH returned 38,966 gas.
+The first wrap costs more because the balance slot goes from zero to
+nonzero. `withdraw` also sends ETH back to the caller.
 
 Those figures are a snapshot of the gas schedule, not a quote. L2s add a
-data fee for posting the transaction to Ethereum. The recipe's fee estimate
-sibling covers how to read that. For a decision, the useful fact is that a
-wrap is in the same band as a small contract call, and it is more than a
-plain transfer. If a router will wrap for you, a second wrap transaction is
-wasted gas.
+data fee for posting the transaction to Ethereum. A first wrap is a bit
+over twice a plain transfer. A later wrap is cheaper. If a router will wrap
+for you, a separate wrap transaction is wasted gas.
 
 ## Checking the contract from TypeScript
 
