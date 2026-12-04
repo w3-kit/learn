@@ -2,8 +2,9 @@ import { createPublicClient, fallback, http, type Chain, type PublicClient } fro
 import { arbitrum, base, baseSepolia, mainnet, optimism, sepolia } from "viem/chains";
 import { requireChainConfig, rpcUrlsFor, type SupportedChainId } from "./config";
 
-// Server module. Import clientFor from here in a route or a script.
-// A client component cannot read RPC_URL_* from process.env.
+// Shared module. The example page imports it and calls clientFor(chainId),
+// which uses the public URLs. Pass process.env only from a server route or
+// a script. Do not mark this file server-only.
 
 const VIEM_CHAINS: Record<SupportedChainId, Chain> = {
   [mainnet.id]: mainnet,

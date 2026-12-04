@@ -88,10 +88,13 @@ fallback([http(primary), http(secondary)], { rank: false });
 ```
 
 With `rank: false`, viem sends the request to the first URL. If that call
-throws, it tries the next. It does not broadcast in parallel. A failed
-send is retried on the next URL, and the nonce keeps a duplicate from
-landing twice. Reordering is what `rank: true` does, and it is the wrong
-default when you pay for the first URL and keep the second as a spare.
+throws, it tries the next. It does not broadcast in parallel. If the
+primary accepts the transaction and then the response times out, the
+fallback says the transaction is already known or the nonce is too low.
+The caller sees an error for a transaction that already landed. Check the
+transaction hash before you sign again. Reordering is what `rank: true`
+does, and it is the wrong default when you pay for the first URL and keep
+the second as a spare.
 
 User-rejected requests and execution reverts are not failover cases. viem
 throws those instead of trying the next URL, so a revert on the primary
