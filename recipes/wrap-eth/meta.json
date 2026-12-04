@@ -1,0 +1,8 @@
+{
+  "name": "wrap-eth",
+  "description": "Wrap native ETH into WETH and unwrap it back on Ethereum, OP Stack chains, Arbitrum, and Sepolia.",
+  "chains": ["evm"],
+  "dependencies": {
+    "evm": ["viem"]
+  }
+}
