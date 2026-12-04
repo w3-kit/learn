@@ -50,11 +50,12 @@ time, in the app. The gateway host is not part of the token.
 - Pinning a CID does not check that you like the bytes. Fetch and hash them yourself if the CID came from someone else.
 - Deleting a pin drops your copy. It does not delete the CID. Anyone else who pinned it can still serve it.
 - `https://ipfs.io` is a public gateway. It rate-limits. Use it to debug. Use your own gateway in a product.
-- Treat a CID that fails the recipe's check as unusable. The check accepts CIDv0 (`Qm...`) and the CIDv1 forms Pinata and Kubo return (`bafy...`, `bafkrei...`).
+- Treat a CID that fails the recipe's check as unusable. The check accepts a bare CIDv0 (`Qm...`) or the CIDv1 forms Pinata and Kubo return (`bafy...`, `bafkrei...`). It does not accept a directory path such as `ipfs://<cid>/1.png`. This recipe uploads one file and gets one CID.
 
 ## Files
 
 - `metadata.ts`: CID check, `ipfs://` URIs, gateway URLs, ERC-721 JSON
-- `evm.tsx`: Pinata v3 upload, Kubo add, pinning-service pin and unpin, metadata form
+- `pinning.ts`: Pinata v3 upload, Kubo add, and pinning-service pin and unpin. Import this from a server route or a script.
+- `evm.tsx`: metadata preview form
 - `example/evm/page.tsx`: runnable form that previews metadata and gateway URLs
 - `pin-ipfs.learn.md`: content addressing, pinning, and what happened to web3.storage

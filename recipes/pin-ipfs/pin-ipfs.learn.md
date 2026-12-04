@@ -108,7 +108,12 @@ POST https://api.pinata.cloud/v3/files/public/pin_by_cid
 { "cid": "bafy...", "name": "sunrise.json" }
 ```
 
-To drop it, list files with `?cid=` and `DELETE /v3/files/public/<file id>`.
+The `id` in that response is a queued request id, not a file id.
+`pinataFilesByCid` stays empty until the pin finishes, so it cannot cancel
+the request. Cancel a queued request with
+`DELETE /v3/files/public/pin_by_cid/<id>`. After the pin finishes, list
+files with `?cid=` and delete the file id with
+`DELETE /v3/files/public/<file id>`.
 
 Kubo, the Go IPFS node, exposes:
 
@@ -144,8 +149,9 @@ upload them again with Pinata or Kubo. If you only have the CID and some
 node still has the bytes, `pinCidWithPsa` or `pinCidOnPinata` is enough.
 The contract does not need a new URI when the CID stays the same.
 
-nft.storage's classic free tier went with the same shutdown. Treat old
-nft.storage examples the same way.
+NFT.Storage Classic stopped taking uploads on 2024-06-30. That was a
+separate shutdown, about two years before Storacha. Treat old nft.storage
+examples as historical.
 
 ## What you pay for
 
@@ -172,7 +178,7 @@ import {
   uploadJsonToPinata,
   pinCidWithPsa,
   FILEBASE_PINS,
-} from "./evm";
+} from "./pinning";
 
 const image = new File([imageBytes], "sunrise.png", { type: "image/png" });
 const pinnedImage = await uploadToPinata(image, process.env.PINATA_JWT!, {
@@ -203,8 +209,9 @@ await pinCidWithPsa(
 // tokenURI = ipfs:// + pinnedJson.cid
 ```
 
-Run that where the environment variables exist. The React form in
-`evm.tsx` only previews the JSON. It never sees the token.
+Run that where the environment variables exist. `pinning.ts` has no
+`"use client"` directive, so a route handler can import it. The React form
+in `evm.tsx` only previews the JSON. It never sees the token.
 
 ## References
 
