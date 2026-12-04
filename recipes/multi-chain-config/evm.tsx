@@ -2,60 +2,26 @@
 
 import { useState } from "react";
 import { useAccount } from "wagmi";
-import { createPublicClient, fallback, http, type Chain, type PublicClient } from "viem";
-import { arbitrum, base, baseSepolia, mainnet, optimism, sepolia } from "viem/chains";
-import {
-  chainsForEnv,
-  requireChainConfig,
-  rpcUrlsFor,
-  type AppEnv,
-  type SupportedChainId,
-} from "./config";
-
-const VIEM_CHAINS: Record<SupportedChainId, Chain> = {
-  [mainnet.id]: mainnet,
-  [optimism.id]: optimism,
-  [base.id]: base,
-  [arbitrum.id]: arbitrum,
-  [sepolia.id]: sepolia,
-  [baseSepolia.id]: baseSepolia,
-};
-
-// ★ rank: false keeps the first URL as the primary. viem only moves to the
-//    next URL when the request throws. Ranking would reorder them by latency.
-export function clientFor(
-  chainId: number,
-  env: Record<string, string | undefined> = {},
-): PublicClient {
-  const config = requireChainConfig(chainId);
-  const chain = VIEM_CHAINS[config.chainId];
-  const rpcUrls = rpcUrlsFor(chainId, env);
-  return createPublicClient({
-    chain,
-    transport: fallback(
-      rpcUrls.map((url) => http(url)),
-      { rank: false },
-    ),
-  });
-}
+import { chainsForEnv, requireChainConfig, type AppEnv } from "./config";
+import { clientFor } from "./client";
 
 export function ChainConfigPanel() {
-  const { chain } = useAccount();
+  const { chainId } = useAccount();
   const [env, setEnv] = useState<AppEnv>("production");
   const [blockNumber, setBlockNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const selected = chain ? tryConfig(chain.id) : null;
+  const selected = typeof chainId === "number" ? tryConfig(chainId) : null;
   const allowed = new Set<number>(chainsForEnv(env));
 
   async function readBlock() {
-    if (!chain) return;
+    if (typeof chainId !== "number") return;
     setPending(true);
     setError(null);
     setBlockNumber(null);
     try {
-      const client = clientFor(chain.id);
+      const client = clientFor(chainId);
       const number = await client.getBlockNumber();
       setBlockNumber(number.toString());
     } catch (err) {
@@ -77,11 +43,11 @@ export function ChainConfigPanel() {
         </select>
       </label>
       <p>Chains for {env}: {chainsForEnv(env).join(", ")}</p>
-      <p>
-        Connected: {chain ? `${chain.name} (${chain.id})` : "not connected"}
-      </p>
-      {chain && !allowed.has(chain.id) && (
-        <p>This chain is outside the {env} allowlist.</p>
+      <p>Connected chain id: {chainId ?? "not connected"}</p>
+      {typeof chainId === "number" && !allowed.has(chainId) && (
+        <p>
+          This chain is outside the {env} allowlist. Check chainsForEnv before you sign.
+        </p>
       )}
       {selected && selected.ok && (
         <div>

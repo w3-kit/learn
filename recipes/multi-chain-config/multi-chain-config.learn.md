@@ -6,8 +6,10 @@ Every EVM network has a number. Ethereum mainnet is 1. Optimism is 10.
 Base is 8453. Arbitrum One is 42161. Sepolia is 11155111. Base Sepolia is 84532. Wallets, RPCs, and block explorers all use that number. A string
 like `"mainnet"` or `"eth"` means a different thing in every codebase.
 
-When a user connects, `useAccount().chain.id` is that number. Your config
-should be keyed by it. If the key is missing, stop. Do not guess Ethereum.
+When a user connects, `useAccount().chainId` is that number. `chain` is
+only set when the id is in your wagmi config, so a wallet on an unlisted
+chain looks disconnected if you read `chain` alone. Key the config by
+`chainId`. If the key is missing, stop. Do not guess Ethereum.
 
 ```ts
 import { requireChainConfig } from "./config";
@@ -63,14 +65,15 @@ A multi-chain app is usually one of these:
 - A testnet pair for each of those, used by `development` and `staging`.
   Sepolia ETH is not mainnet ETH. Base Sepolia ETH is not Base ETH.
 - A chain you do not support. The wallet can be on it anyway. The config
-  throws, and the UI says so, instead of building a call to `undefined`.
+  throws, and the UI says so, instead of building a call with no address.
 
 `chainsForEnv` is the second list. `development` is Sepolia.
 `staging` is Base Sepolia, so the last stop before production is an L2
 testnet with the same WETH predeploy address as Base. `production` is
 Ethereum, Optimism, Base, and Arbitrum One. The panel flags a connected
-chain that is in the address map but outside the current environment.
-That is the check that keeps a staging build off mainnet.
+chain id that is in the address map but outside the current environment.
+That warning is not a lock. Call `chainsForEnv(env)` and refuse to sign
+when the connected id is missing from the result.
 
 ## RPC URLs fail one at a time
 
@@ -85,10 +88,10 @@ fallback([http(primary), http(secondary)], { rank: false });
 ```
 
 With `rank: false`, viem sends the request to the first URL. If that call
-throws, it tries the next. It does not send the same write to both, and
-it does not reorder the list by latency. Reordering is what `rank: true`
-does, and it is the wrong default when you pay for the first URL and keep
-the second as a spare.
+throws, it tries the next. It does not broadcast in parallel. A failed
+send is retried on the next URL, and the nonce keeps a duplicate from
+landing twice. Reordering is what `rank: true` does, and it is the wrong
+default when you pay for the first URL and keep the second as a spare.
 
 User-rejected requests and execution reverts are not failover cases. viem
 throws those instead of trying the next URL, so a revert on the primary
@@ -98,8 +101,9 @@ different error.
 Replace the public URLs in production:
 
 ```ts
-import { clientFor } from "./evm";
+import { clientFor } from "./client";
 
+// Server or script. A browser bundle does not contain RPC_URL_*.
 const client = clientFor(chainId, process.env);
 ```
 

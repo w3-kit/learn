@@ -24,10 +24,9 @@ filled in for every chain id in the union.
 | Sepolia      | 11155111 | `development`                                             |
 | Base Sepolia | 84532    | `staging`                                                 |
 
-`chainsForEnv` returns that split. A connected wallet on Ethereum while the
-app is in `development` is reported as outside the allowlist. The read
-still works if the chain is in the map. The allowlist is how you stop a
-staging build from signing a mainnet transaction.
+`chainsForEnv` returns that split. It does not block a transaction. Check
+it before you sign. The panel warns when the connected chain id is outside
+the list. A read still works when the chain is in the address map.
 
 ## RPC fallback
 
@@ -41,20 +40,24 @@ Public URLs in `config.ts` answered `eth_chainId` with the matching id on
 Set `RPC_URL_<chainId>` to a comma-separated list to replace them:
 
 ```ts
-clientFor(1, process.env); // reads RPC_URL_1 when it is set
+import { clientFor } from "./client";
+
+// Server or script only. The browser does not see RPC_URL_1.
+clientFor(1, process.env);
 ```
 
 ## Security notes
 
 - Look addresses up by chain id. `0x4200...0006` is WETH on Base and on Optimism. On Ethereum that account is not Base's WETH.
 - A token named WETH is not always a wrapper. Polygon's bridged WETH does not wrap POL, so it is not in this map.
-- Fail in `requireChainConfig` before you build a transaction. A missing address that becomes `undefined` gets sent as a transfer to the zero address by some call builders.
+- Fail in `requireChainConfig` before you build a transaction. In viem and ethers, `to: undefined` is a contract deployment, and the calldata is used as init code.
 - Public RPCs can log your queries and can go away. Production overrides belong in the environment, not in the committed file.
 - The allowlist and the address map are different checks. A chain can be in the map and still be forbidden in the current environment.
 
 ## Files
 
 - `config.ts`: chain ids, WETH addresses, RPC URLs, environment allowlist
-- `evm.tsx`: viem client with ordered RPC fallback, and a small panel
+- `client.ts`: viem client with ordered RPC fallback. Import this from a server route or a script when you pass `process.env`.
+- `evm.tsx`: panel that reads `useAccount().chainId` and the public RPC list
 - `example/evm/page.tsx`: pick a chain and read its latest block
 - `multi-chain-config.learn.md`: why the addresses differ, and how chain ids work

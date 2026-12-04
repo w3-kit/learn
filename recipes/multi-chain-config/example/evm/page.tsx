@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SUPPORTED_CHAIN_IDS, requireChainConfig } from "../../config";
-import { clientFor } from "../../evm";
+import { clientFor } from "../../client";
 
 export default function MultiChainConfigPage() {
   const [chainId, setChainId] = useState<number>(SUPPORTED_CHAIN_IDS[0]);
