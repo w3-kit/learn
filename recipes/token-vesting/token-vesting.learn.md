@@ -87,5 +87,6 @@ vault    = PDA(["vault", schedule])
 same authority, beneficiary, and mint.
 
 Build the instructions in that account order. Anchor's test client fills in
-the system program and rent sysvar for you. A raw instruction has to pass
-them: they are the last two accounts of `initialize`.
+the system program and the rent sysvar. A raw `initialize` instruction still
+lists every account. Its last three accounts are the system program, the
+token program, and the rent sysvar.
