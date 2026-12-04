@@ -1,0 +1,8 @@
+{
+  "name": "pin-ipfs",
+  "description": "Build ERC-721 metadata and pin it to IPFS with Pinata, a local Kubo node, and the IPFS Pinning Service API.",
+  "chains": ["evm"],
+  "dependencies": {
+    "evm": []
+  }
+}

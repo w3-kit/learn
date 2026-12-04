@@ -26,6 +26,7 @@ Copy-paste code snippets for common web3 tasks. Each recipe has EVM and Solana i
 | buy-nft              | NFTs     |
 | display-nft-metadata | NFTs     |
 | onchain-svg-nft      | NFTs     |
+| pin-ipfs             | Storage  |
 | wrap-eth             | DeFi     |
 | swap-tokens          | DeFi     |
 | provide-liquidity    | DeFi     |
