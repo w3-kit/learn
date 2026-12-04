@@ -30,6 +30,7 @@ Copy-paste code snippets for common web3 tasks. Each recipe has EVM and Solana i
 | provide-liquidity    | DeFi     |
 | stake-tokens         | DeFi     |
 | claim-rewards        | DeFi     |
+| token-vesting        | DeFi     |
 | resolve-address      | Utils    |
 | estimate-fees        | Utils    |
 
