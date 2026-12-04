@@ -35,6 +35,7 @@ Copy-paste code snippets for common web3 tasks. Each recipe has EVM and Solana i
 | token-vesting        | DeFi     |
 | resolve-address      | Utils    |
 | estimate-fees        | Utils    |
+| multi-chain-config   | Utils    |
 
 ## Guides
 

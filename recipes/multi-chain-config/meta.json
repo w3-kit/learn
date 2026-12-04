@@ -1,0 +1,8 @@
+{
+  "name": "multi-chain-config",
+  "description": "Typed chain configuration for contract addresses and fallback RPCs across Ethereum, L2s, and testnets.",
+  "chains": ["evm"],
+  "dependencies": {
+    "evm": ["viem"]
+  }
+}
