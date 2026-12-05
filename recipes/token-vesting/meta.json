@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "token-vesting",
   "description": "Create a Solana token vesting schedule with a cliff and linear unlock, deposit tokens, and release the vested amount.",
   "chains": ["solana"],

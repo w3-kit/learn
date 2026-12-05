@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "approve-spending",
   "description": "Grant or revoke a contract's permission to spend your tokens.",
   "chains": ["evm"],

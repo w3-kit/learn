@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "connect-wallet",
   "description": "Connect a user's wallet to your dApp.",
   "chains": ["evm", "solana"],

@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "transfer-tokens",
   "description": "Send native currency (ETH/SOL) or tokens (ERC-20/SPL) to another address.",
   "chains": ["evm", "solana"],

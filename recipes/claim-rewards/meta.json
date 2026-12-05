@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "claim-rewards",
   "description": "Claim accumulated staking rewards from a staking contract (EVM) or withdraw from a native stake account (Solana).",
   "chains": ["evm", "solana"],

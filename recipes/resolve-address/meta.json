@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "resolve-address",
   "description": "Translate between human-readable names and wallet addresses using ENS (EVM) and SNS (Solana).",
   "chains": ["evm", "solana"],
