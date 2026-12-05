@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "fetch-metadata",
   "description": "Read a token's name, symbol, decimals, and supply.",
   "chains": ["evm", "solana"],

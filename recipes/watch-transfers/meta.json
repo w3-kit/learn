@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "watch-transfers",
   "description": "Subscribe to real-time token transfer events on EVM or Solana.",
   "chains": ["evm", "solana"],

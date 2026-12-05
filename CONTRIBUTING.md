@@ -37,6 +37,7 @@ recipes/your-recipe/
 
 ```json
 {
+  "author": "your-github-username",
   "name": "your-recipe",
   "description": "What this recipe does",
   "chains": ["evm"],
@@ -45,6 +46,8 @@ recipes/your-recipe/
   }
 }
 ```
+
+`author` is your GitHub username. The w3-kit.com recipe page shows it as the recipe's byline.
 
 ### Building showcase-quality examples
 

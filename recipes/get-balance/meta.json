@@ -1,4 +1,5 @@
 {
+  "author": "PetarStoev02",
   "name": "get-balance",
   "description": "Read native and token balances for a connected wallet.",
   "chains": ["evm", "solana"],
